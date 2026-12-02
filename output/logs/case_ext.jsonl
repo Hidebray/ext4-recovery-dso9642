@@ -1,0 +1,13 @@
+{"t": 0.01, "loai": "buoc", "msg": "Kiểm tra Inode 2 (thư mục gốc '/') bị hỏng", "offset": "0x49100", "gia_tri": "i_mode=0x0, i_size=0"}
+{"t": 0.056, "loai": "buoc", "msg": "Tìm thấy ứng viên Root Directory Block qua cặp '.' và '..' (inode=2)", "offset": "0x849000", "gia_tri": "block=2121, thu_muc_con_hop_le=2"}
+{"t": 2.552, "loai": "quyet_dinh", "msg": "Chốt Root Directory Block khôi phục từ ext-root", "root_block": 2121, "offset": "0x849000", "entries": [".", "..", "lost+found", "DATA"]}
+{"t": 2.553, "loai": "buoc", "msg": "Trích xuất DATA/F41.TXT", "offset": "0x49c00", "gia_tri": "inode=13, size=185"}
+{"t": 2.558, "loai": "buoc", "msg": "Trích xuất DATA/K03.PNG", "offset": "0x49d00", "gia_tri": "inode=14, size=247612"}
+{"t": 2.559, "loai": "buoc", "msg": "Trích xuất DATA/W04.JPG", "offset": "0x49e00", "gia_tri": "inode=15, size=203712"}
+{"t": 2.56, "loai": "buoc", "msg": "Trích xuất DATA/X24.PDF", "offset": "0x49f00", "gia_tri": "inode=16, size=205500"}
+{"t": 2.562, "loai": "buoc", "msg": "Trích xuất DATA/D79.JPG", "offset": "0x4a000", "gia_tri": "inode=17, size=376558"}
+{"t": 2.562, "loai": "quyet_dinh", "msg": "Hoàn tất phục hồi Tình huống mở rộng ext-root", "so_tap_tin": 5}
+{"t": 3.215, "loai": "buoc", "msg": "Tìm thấy ứng viên Root Directory Block qua cặp '.' và '..' (inode=2)", "offset": "0x849000", "gia_tri": "block=2121, thu_muc_con_hop_le=2"}
+{"t": 5.647, "loai": "quyet_dinh", "msg": "Chốt Root Directory Block khôi phục từ ext-root", "root_block": 2121, "offset": "0x849000", "entries": [".", "..", "lost+found", "DATA"]}
+{"t": 5.648, "loai": "buoc", "msg": "Tái tạo Inode 2 trỏ về Root Directory Block", "offset": "0x49100", "gia_tri": "root_blk=2121"}
+{"t": 5.648, "loai": "quyet_dinh", "msg": "Hoàn tất sửa ảnh trên bản sao", "case": "ext", "anh_moi": "..\\workdir\\ext_root_repaired.img"}

@@ -1,0 +1,5 @@
+Ghi chu: kiem tra lai offset truoc khi sua anh.
+Tai lieu tham khao: dac ta he thong tap tin.
+Bien ban hop nhom do an phuc hoi du lieu.
+Thanh vien vang mat: khong.
+Ma kiem tra: DA7792D9

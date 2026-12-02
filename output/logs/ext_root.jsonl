@@ -1,0 +1,8 @@
+{"t": 0.009, "loai": "buoc", "msg": "Phát hiện Inode 2 (thư mục gốc '/') bị xóa trắng", "offset": "0x49100", "gia_tri": "i_mode=0x0, i_size=0"}
+{"t": 2.784, "loai": "quyet_dinh", "msg": "Tìm thấy Root Directory Block qua chữ ký '.'/'..' và kiểm chứng chéo thư mục con", "root_block": 2121, "offset": "0x849000", "thu_muc_con_hop_le": 2, "entries": [".", "..", "lost+found", "DATA"]}
+{"t": 2.784, "loai": "buoc", "msg": "Trích xuất DATA/F41.TXT", "offset": "0x49c00", "gia_tri": "inode=13, size=185"}
+{"t": 2.785, "loai": "buoc", "msg": "Trích xuất DATA/K03.PNG", "offset": "0x49d00", "gia_tri": "inode=14, size=247612"}
+{"t": 2.786, "loai": "buoc", "msg": "Trích xuất DATA/W04.JPG", "offset": "0x49e00", "gia_tri": "inode=15, size=203712"}
+{"t": 2.787, "loai": "buoc", "msg": "Trích xuất DATA/X24.PDF", "offset": "0x49f00", "gia_tri": "inode=16, size=205500"}
+{"t": 2.788, "loai": "buoc", "msg": "Trích xuất DATA/D79.JPG", "offset": "0x4a000", "gia_tri": "inode=17, size=376558"}
+{"t": 2.789, "loai": "quyet_dinh", "msg": "Hoàn tất phục hồi Tình huống mở rộng ext-root", "so_tap_tin": 5}

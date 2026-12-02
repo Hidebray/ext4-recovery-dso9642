@@ -1,0 +1,12 @@
+{"t": 0.279, "loai": "buoc", "msg": "Tìm thấy Backup Superblock khớp UUID", "offset": "0x8000000", "gia_tri": "block=32768"}
+{"t": 0.279, "loai": "buoc", "msg": "Tìm thấy Backup Superblock khớp UUID", "offset": "0x18000000", "gia_tri": "block=98304"}
+{"t": 0.279, "loai": "buoc", "msg": "Phát hiện & khôi phục s_log_block_size", "offset": "0x418", "gia_tri": "3 -> 2"}
+{"t": 0.279, "loai": "buoc", "msg": "Phát hiện & khôi phục s_blocks_per_group", "offset": "0x420", "gia_tri": "65536 -> 32768"}
+{"t": 0.279, "loai": "buoc", "msg": "Phát hiện & khôi phục s_inodes_per_group", "offset": "0x428", "gia_tri": "9088 -> 8192"}
+{"t": 0.279, "loai": "quyet_dinh", "msg": "Chốt tham số Superblock sau kiểm toán", "block_size": 4096, "s_blocks_per_group": 32768, "s_inodes_per_group": 8192, "group_count": 4}
+{"t": 0.284, "loai": "buoc", "msg": "Trích xuất DATA/E13.PNG", "offset": "0x49d00", "gia_tri": "inode=14, size=279625"}
+{"t": 0.285, "loai": "buoc", "msg": "Trích xuất DATA/Q64.JPG", "offset": "0x49e00", "gia_tri": "inode=15, size=181314"}
+{"t": 0.286, "loai": "buoc", "msg": "Trích xuất DATA/Q78.TXT", "offset": "0x49f00", "gia_tri": "inode=16, size=226"}
+{"t": 0.286, "loai": "buoc", "msg": "Trích xuất DATA/T05.PDF", "offset": "0x4a000", "gia_tri": "inode=17, size=177678"}
+{"t": 0.287, "loai": "buoc", "msg": "Trích xuất DATA/M66.JPG", "offset": "0x4a100", "gia_tri": "inode=18, size=286700"}
+{"t": 0.287, "loai": "quyet_dinh", "msg": "Hoàn tất phục hồi Tình huống 1", "so_tap_tin": 5}

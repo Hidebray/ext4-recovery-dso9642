@@ -1,0 +1,6 @@
+Ghi chu: kiem tra lai offset truoc khi sua anh.
+Tai lieu tham khao: dac ta he thong tap tin.
+Han nop bao cao: cuoi tuan.
+Thanh vien vang mat: khong.
+Noi dung: phan cong doc cau truc va viet chuong trinh.
+Ma kiem tra: 5ED10A34

@@ -1,0 +1,11 @@
+{"t": 0.014, "loai": "buoc", "msg": "Phát hiện entry mất liên kết (inode=0): DATA/F26.PNG", "offset": "0x86f018", "gia_tri": "duoi=PNG"}
+{"t": 0.014, "loai": "buoc", "msg": "Phát hiện entry mất liên kết (inode=0): DATA/N67.TXT", "offset": "0x86f028", "gia_tri": "duoi=TXT"}
+{"t": 0.014, "loai": "buoc", "msg": "Phát hiện entry mất liên kết (inode=0): DATA/R53.JPG", "offset": "0x86f048", "gia_tri": "duoi=JPG"}
+{"t": 0.014, "loai": "buoc", "msg": "Phát hiện inode mồ côi 12", "offset": "0x49b00", "gia_tri": "size=131072, dinh_dang=LOAI_BO, magic=0000000000000000"}
+{"t": 0.014, "loai": "buoc", "msg": "Phát hiện inode mồ côi 14", "offset": "0x49d00", "gia_tri": "size=211148, dinh_dang=PNG, magic=89504E470D0A1A0A"}
+{"t": 0.014, "loai": "buoc", "msg": "Phát hiện inode mồ côi 15", "offset": "0x49e00", "gia_tri": "size=268, dinh_dang=TXT, magic=546169206C696575"}
+{"t": 0.015, "loai": "buoc", "msg": "Phát hiện inode mồ côi 17", "offset": "0x4a000", "gia_tri": "size=147973, dinh_dang=JPG, magic=FFD8FFE000104A46"}
+{"t": 0.015, "loai": "quyet_dinh", "msg": "Ghép & trích xuất DATA/F26.PNG -> Inode 14 (khớp PNG)", "dirent_offset": "0x86f018", "inode_offset": "0x49d00", "size": 211148}
+{"t": 0.015, "loai": "quyet_dinh", "msg": "Ghép & trích xuất DATA/N67.TXT -> Inode 15 (khớp TXT)", "dirent_offset": "0x86f028", "inode_offset": "0x49e00", "size": 268}
+{"t": 0.016, "loai": "quyet_dinh", "msg": "Ghép & trích xuất DATA/R53.JPG -> Inode 17 (khớp JPG)", "dirent_offset": "0x86f048", "inode_offset": "0x4a000", "size": 147973}
+{"t": 0.016, "loai": "quyet_dinh", "msg": "Hoàn tất phục hồi Tình huống 2", "so_tap_tin": 3}

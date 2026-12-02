@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bản đồ Đọc Hệ Thống Tập Tin Ext4 — Nhóm DSO9642</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #131c31;
+      --border: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #082f49;
+      --secondary: #334155;
+      --secondary-fg: #e2e8f0;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --code: #7dd3fc;
+    }
+    body.light {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-fg: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-fg: #0f172a;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --code: #0369a1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 19px; font-weight: 700; }
+    .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .mode-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button {
+      cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600;
+      border-radius: 7px; border: 1px solid var(--border); padding: 6px 10px;
+      background: var(--card); color: var(--fg); transition: 120ms ease;
+    }
+    button:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-error { background: var(--error); color: #fff; border-color: var(--error); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .banner {
+      border: 1px solid var(--error); background: var(--card); border-radius: 10px; padding: 12px 16px;
+      font-size: 13px; display: none;
+    }
+    .banner.show { display: block; }
+    .pipe-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+    }
+    .section-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0;
+    }
+    .pipeline {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 1024px) { .pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px)  { .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .step-card {
+      text-align: left; padding: 10px; border-radius: 9px; background: var(--card-alt);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px;
+    }
+    .step-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+    .step-card.broken { border-color: var(--error); }
+    .step-card.active.broken { box-shadow: 0 0 0 2px var(--error); }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 5px; width: fit-content;
+    }
+    .badge-primary { background: var(--primary); color: var(--primary-fg); }
+    .badge-error { background: var(--error); color: #fff; }
+    .badge-success { color: var(--success); padding: 0; }
+    .badge-muted { color: var(--muted); padding: 0; }
+    .inspector {
+      display: grid; grid-template-columns: 4fr 5fr 3fr; gap: 16px;
+    }
+    @media (max-width: 960px) { .inspector { grid-template-columns: 1fr; } }
+    .col-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .pill {
+      font-size: 12px; padding: 2px 8px; border-radius: 6px;
+      background: var(--secondary); color: var(--secondary-fg);
+    }
+    .box {
+      background: var(--card-alt); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; margin-bottom: 8px; font-size: 12.5px;
+    }
+    pre.formula {
+      margin: 8px 0; padding: 10px; border-radius: 8px; background: var(--card-alt);
+      border: 1px solid var(--border); color: var(--code); font-size: 12.5px;
+      overflow-x: auto; white-space: pre-wrap;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left; color: var(--muted); font-weight: 600;
+      padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .key-field { color: var(--primary); font-weight: 700; }
+    .bad-field { color: var(--error); font-weight: 700; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      font-size: 12px; padding: 2px 7px; border-radius: 5px;
+      background: var(--secondary); color: var(--secondary-fg);
+    }
+    .rec-box {
+      border: 1px solid var(--warning); background: var(--card-alt); border-radius: 8px;
+      padding: 10px; margin-top: 10px; font-size: 12.5px; display: none;
+    }
+    .rec-box.show { display: block; }
+    .jump-btn { width: 100%; padding: 10px; margin-top: 14px; }
+    .summary-line {
+      font-size: 12.5px; color: var(--muted); overflow-x: auto; white-space: nowrap; padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Bản đồ Đọc Trọn Vẹn Ext4 (<span class="mono" style="color:var(--primary)">0x000</span> → Nội dung Tập tin)</h1>
+        <p class="sub">Nhóm DSO9642 · Bấm từng khối hoặc nhấn phím <span class="mono">←</span> / <span class="mono">→</span> để xem đầu vào, công thức và bước mở khóa kế tiếp.</p>
+      </div>
+      <div class="mode-bar">
+        <div id="mode-bar" class="mode-bar"></div>
+        <button id="btn-theme" title="Đổi giao diện Sáng / Tối">☀ / 🌙</button>
+      </div>
+    </div>
+
+    <div id="case-banner" class="banner"></div>
+
+    <div class="card">
+      <div class="pipe-head">
+        <h2 class="section-title">Chuỗi con trỏ 7 bước (bấm để soi chi tiết)</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="btn-prev">← Trước</button>
+          <span id="step-counter" class="mono" style="font-size:12px;color:var(--muted);">1 / 7</span>
+          <button id="btn-next">Tiếp →</button>
+        </div>
+      </div>
+      <div id="pipeline" class="pipeline"></div>
+    </div>
+
+    <div class="inspector">
+      <div class="card">
+        <div class="col-head">
+          <h2 class="section-title">1. Đầu vào từ bước trước</h2>
+          <span id="in-badge" class="pill mono"></span>
+        </div>
+        <div id="in-fields"></div>
+        <div style="padding-top:10px;border-top:1px solid var(--border);margin-top:10px;">
+          <div style="font-size:12.5px;font-weight:700;">Công thức tính vị trí nhảy tới</div>
+          <pre id="in-formula" class="formula mono"></pre>
+          <div id="in-example" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="col-head">
+          <h2 id="mid-title" class="section-title">2. Bên trong cấu trúc</h2>
+          <span id="mid-range" class="mono" style="font-size:12px;color:var(--primary);"></span>
+        </div>
+        <p id="mid-desc" style="margin:0 0 12px;font-size:12.5px;color:var(--muted);"></p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Offset</th><th>Trường</th><th>clean.img</th><th>Dùng để làm gì</th></tr>
+            </thead>
+            <tbody id="mid-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="col-head">
+            <h2 class="section-title">3. Mở khóa bước tiếp theo</h2>
+          </div>
+          <div id="out-unlock"></div>
+          <div id="out-recovery" class="rec-box"></div>
+        </div>
+        <button id="btn-jump-next" class="btn-primary jump-btn"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12.5px;font-weight:700;">Tóm tắt 1 dòng toàn bộ đường đi trên <span class="mono" style="color:var(--primary)">clean.img</span></div>
+      <div class="summary-line mono">
+        0x000 (Boot 1024 B) → 0x400 (Superblock: bs=4096, 4 BG) → 0x1000 (GDT[0]: it=blk 73) → 0x49100 (Inode 2: blk 2121) → 0x849000 (Root '/': DATA=ino 12) → 0x49B00 (Inode 12: blk 2127) → 0x84F000 (DATA: 5 files ino 13..17) → Data Blocks (cắt i_size)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODES = [
+      { id: "clean", label: "Ảnh sạch (--info)", brokenStep: -1 },
+      { id: "case1", label: "Case 1 (Superblock)", brokenStep: 1,
+        title: "Case 1 phá 3 trường ngay tại Bước 1 (Superblock & mọi bản sao)",
+        detail: "s_log_block_size (0x418), s_blocks_per_group (0x420) và s_inodes_per_group (0x428) bị ghi sai → đứt mắt xích sang Bước 2 (GDT) và Bước 3 (Inode).",
+        bypass: "Suy ngược block_size = kích_thước_ảnh // s_blocks_count; quét tìm Backup SB (magic 0xEF53) ở BG 1 để suy ra s_blocks_per_group; tính s_inodes_per_group = s_inodes_count // group_count (kiểm chứng chéo qua GDT)." },
+      { id: "case2", label: "Case 2 (Dir Entry)", brokenStep: 5,
+        title: "Case 2 phá liên kết tại Bước 5 (Thư mục DATA)",
+        detail: "3/5 tập tin trong DATA bị ghi inode = 0 trong ext4_dir_entry_2 → mất mũi tên nối Tên file sang Inode tập tin ở Bước 6.",
+        bypass: "Dùng bg_inode_bitmap (từ Bước 2: GDT) quét tìm 3 Inode 'mồ côi' (bit=1 nhưng không ai trỏ tới) → đọc nội dung đối chiếu Magic Bytes (JPG/PNG/PDF/TXT) với phần mở rộng tên file để ghép lại." },
+      { id: "case3", label: "Case 3 (JPEG Extent)", brokenStep: 6,
+        title: "Case 3 phá chuỗi vị trí tại Bước 6 (Extent của 1 file JPEG)",
+        detail: "File JPEG lớn tách 2 mảnh (cách nhau ≤ 64 block rác); Inode chỉ giữ extent đầu ee_len = 1 và i_size thật, phần sau bị xóa khỏi extent và block_bitmap.",
+        bypass: "Tính tổng N = ceil(i_size / block_size), quét từ ee_start tìm điểm gãy mảnh 1 (xuất hiện marker FF xx lỗi), tìm block chứa FF D9 khớp phần dư i_size trong vòng 64 block, rồi giải mã JPEG thuần Python xác thực." },
+      { id: "extroot", label: "Cộng điểm (ext-root)", brokenStep: 3,
+        title: "Cộng điểm ext-root phá Bước 3 (Inode 2 bị ghi 0 toàn bộ 256 B)",
+        detail: "Toàn bộ Inode 2 (0x49100–0x491FF) bị xóa trắng → không biết Root Directory Block (Bước 4) nằm ở đâu.",
+        bypass: "Quét các block đã cấp phát (từ block_bitmap ở Bước 2) tìm block duy nhất bắt đầu bằng cặp '.' (inode=2) và '..' (inode=2) → nhảy thẳng tới Bước 4 mà không cần Inode 2!" }
+    ];
+
+    const STEPS = [
+      {
+        short: "0. Boot Padding", sub: "0x000 – 0x3FF", range: "0x000 – 0x3FF (1 024 B)",
+        inFrom: "Điểm xuất phát cố định",
+        inFields: [{ src: "Quy ước đề bài", name: "Byte 0 của ảnh = đầu phân vùng", note: "Ảnh volume Ext4 không có MBR đứng trước." }],
+        formula: "offset = 0x000\nlength = 1024 byte (0x400)",
+        example: "Toàn bộ 1 024 byte đầu là 0x00 (chừa cho bootloader). Superblock luôn nằm ngay sau vùng này.",
+        desc: "Vùng đệm 2 sector đầu tiên trong Block 0. Khác FAT32/NTFS: không chứa BPB, không có chữ ký 55 AA tại 0x1FE.",
+        fields: [{ off: "0x000–0x3FF", name: "Boot Padding", val: "Toàn 0x00", role: "Bỏ qua 1 024 B cố định để tới Superblock", key: true }],
+        unlocks: [{ to: "Bước 1 (Superblock)", fields: ["Vị trí cố định 0x400"] }]
+      },
+      {
+        short: "1. Superblock", sub: "0x400 – 0x7FF", range: "0x400 – 0x7FF (1 024 B)",
+        inFrom: "Từ Bước 0",
+        inFields: [{ src: "Bước 0", name: "Offset cố định 0x400", note: "Mọi phân vùng Ext4 đều đặt Superblock chính tại 0x400." }],
+        formula: "offset = 0x400\nkiểm tra: u16(0x400 + 0x38) == 0xEF53",
+        example: "Tại 0x438 đọc raw 53 EF → 0xEF53 (xác nhận đúng Ext4).",
+        desc: "Bảng tham số toàn cục của toàn ổ đĩa. Mọi phép đổi block → byte và tính vị trí GDT, Inode phía sau đều phụ thuộc vào đây.",
+        fields: [
+          { off: "+0x00", name: "s_inodes_count", val: "32 768", role: "Tổng số Inode toàn đĩa", key: true },
+          { off: "+0x04 / +0x150", name: "s_blocks_count (lo|hi)", val: "131 072", role: "Tổng số block → tính group_count", key: true },
+          { off: "+0x14", name: "s_first_data_block", val: "0", role: "Tính vị trí GDT: (0 + 1) × bs", key: true },
+          { off: "+0x18", name: "s_log_block_size", val: "2 → 4 096 B", role: "Tính block_size = 1024 << 2", key: true, badIn: "case1" },
+          { off: "+0x20", name: "s_blocks_per_group", val: "32 768", role: "Tính group_count = 131072 / 32768 = 4", key: true, badIn: "case1" },
+          { off: "+0x28", name: "s_inodes_per_group", val: "8 192", role: "Tìm nhóm & chỉ số Inode ở Bước 3", key: true, badIn: "case1" },
+          { off: "+0x38", name: "s_magic", val: "0xEF53", role: "Chữ ký xác nhận Ext4", key: false },
+          { off: "+0x58", name: "s_inode_size", val: "256 B", role: "Bước nhảy mỗi Inode ở Bước 3", key: true },
+          { off: "+0x60 / +0xFE", name: "incompat & s_desc_size", val: "0x2C2 / 64 B", role: "Bật 64bit → mỗi dòng GDT dài 64 B", key: true }
+        ],
+        unlocks: [
+          { to: "Bước 2 (GDT)", fields: ["block_size", "s_first_data_block", "group_count", "desc_size", "is_64bit"] },
+          { to: "Bước 3, 5, 6 (Inode)", fields: ["s_inodes_per_group", "s_inode_size", "block_size"] }
+        ]
+      },
+      {
+        short: "2. GDT", sub: "0x1000 – 0x10FF", range: "Block 1: 0x1000 (4 × 64 B)",
+        inFrom: "Từ Bước 1 (Superblock)",
+        inFields: [
+          { src: "Superblock", name: "block_size = 4 096, s_first_data_block = 0", note: "Xác định đầu bảng GDT ở Block 1." },
+          { src: "Superblock", name: "group_count = 4, desc_size = 64 B", note: "Biết lặp đọc 4 nhóm, mỗi nhóm 64 B." }
+        ],
+        formula: "gdt_offset = (s_first_data_block + 1) × block_size\ndesc(g)    = gdt_offset + g × desc_size",
+        example: "GDT bắt đầu tại (0+1)×0x1000 = 0x1000. BG0 ở 0x1000, BG1 ở 0x1040, BG2 ở 0x1080, BG3 ở 0x10C0.",
+        desc: "Bảng mục lục của từng Block Group. Vì Ext4 bật flex_bg, vị trí Bitmap và Bảng Inode của cả 4 nhóm đều phải tra tại đây.",
+        fields: [
+          { off: "+0x00 / +0x20", name: "bg_block_bitmap", val: "BG0: blk 65 (0x41000)", role: "Quản lý block trống/dùng (dùng ở Case 3 & ext-root)", key: true },
+          { off: "+0x04 / +0x24", name: "bg_inode_bitmap", val: "BG0: blk 69 (0x45000)", role: "Quản lý inode đang dùng (tìm mồ côi ở Case 2)", key: true },
+          { off: "+0x08 / +0x28", name: "bg_inode_table", val: "BG0: blk 73 (0x49000)", role: "Địa chỉ đầu Bảng Inode → mở khóa Bước 3!", key: true },
+          { off: "+0x0C / +0x0E", name: "free_blocks / free_inodes", val: "30 385 / 8 175", role: "Kiểm chứng chéo số liệu ở Case 1", key: false }
+        ],
+        unlocks: [
+          { to: "Bước 3 (Inode 2)", fields: ["bg_inode_table(g)"] },
+          { to: "Case 2 & ext-root", fields: ["bg_inode_bitmap(g)", "bg_block_bitmap(g)"] }
+        ]
+      },
+      {
+        short: "3. Inode 2 ('/')", sub: "0x49100 (256 B)", range: "0x49100 – 0x491FF (256 B)",
+        inFrom: "Từ Bước 1 + Bước 2",
+        inFields: [
+          { src: "Chuẩn Ext4", name: "n = 2 (EXT4_ROOT_INO)", note: "Thư mục gốc '/' luôn cố định là Inode 2." },
+          { src: "Superblock", name: "s_inodes_per_group = 8 192, s_inode_size = 256, block_size = 4 096", note: "Đổi số inode sang vị trí trong nhóm và bước nhảy 256 B." },
+          { src: "GDT[0]", name: "bg_inode_table(0) = block 73", note: "Đầu Bảng Inode nhóm 0 nằm tại 73 × 4 096 = 0x49000." }
+        ],
+        formula: "g = (n − 1) // s_inodes_per_group\ni = (n − 1) %  s_inodes_per_group\noffset = inode_table(g) × block_size + i × s_inode_size",
+        example: "Với n = 2: g = 0, i = 1 → 0x49000 + 1 × 0x100 = 0x49100.",
+        desc: "Hồ sơ của thư mục gốc '/'. Bên trong chứa vùng i_block (60 B tại +0x28) lưu Cây Extent trỏ ra block dữ liệu của '/'.",
+        fields: [
+          { off: "+0x00", name: "i_mode", val: "0x41ED", role: "Xác nhận là Thư mục (0x4xxx), quyền 0755", key: false, badIn: "extroot" },
+          { off: "+0x20", name: "i_flags", val: "0x00080000", role: "Xác nhận i_block dùng Cây Extent", key: false, badIn: "extroot" },
+          { off: "+0x28", name: "eh_magic / eh_entries / eh_depth", val: "0xF30A / 1 / 0", role: "Header Extent hợp lệ, 1 đoạn lá", key: true, badIn: "extroot" },
+          { off: "+0x38", name: "ee_len", val: "1 block", role: "Thư mục '/' dài 1 block", key: true, badIn: "extroot" },
+          { off: "+0x3C / +0x3A", name: "ee_start (lo|hi)", val: "block 2 121 (0x849)", role: "Nhân 0x1000 → địa chỉ Root Dir Block 0x849000!", key: true, badIn: "extroot" }
+        ],
+        unlocks: [{ to: "Bước 4 (Root Dir Block)", fields: ["ee_start = 2 121", "ee_len = 1"] }]
+      },
+      {
+        short: "4. Root Dir '/'", sub: "0x849000 (4 KiB)", range: "Block 2 121: 0x849000 – 0x849FFF",
+        inFrom: "Từ Bước 3 (Extent Inode 2)",
+        inFields: [
+          { src: "Inode 2", name: "ee_start = 2 121, ee_len = 1", note: "Số block chứa danh sách mục của thư mục gốc '/'." },
+          { src: "Superblock", name: "block_size = 4 096 (0x1000)", note: "Đổi số block sang byte offset." }
+        ],
+        formula: "block_offset = (ee_start + b) × block_size\nduyệt entry: pos = pos + rec_len (đến khi hết 4 096 B)",
+        example: "Block 0x849 × 0x1000 = 0x849000. Nhảy theo rec_len: 0 → 12 → 24 → 44 → 4 096.",
+        desc: "Chứa chuỗi các ext4_dir_entry_2 ánh xạ Tên ↔ Số Inode ngay dưới thư mục gốc '/'.",
+        fields: [
+          { off: "+0x00", name: "'.' & '..'", val: "inode = 2, type = 2", role: "Chính '/' và cha '/' (dấu hiệu duy nhất cứu ext-root!)", key: false },
+          { off: "+0x18", name: "'lost+found'", val: "inode = 11, type = 2", role: "Thư mục rỗng mặc định của mkfs.ext4", key: false },
+          { off: "+0x2C", name: "'DATA'", val: "inode = 12, type = 2", role: "Tìm được số Inode của thư mục con DATA → sang Bước 5!", key: true }
+        ],
+        unlocks: [{ to: "Bước 5 (Thư mục DATA)", fields: ["inode(DATA) = 12", "name = 'DATA'"] }]
+      },
+      {
+        short: "5. Thư mục DATA", sub: "0x49B00 → 0x84F000", range: "Inode 12 (0x49B00) → Blk 2 127 (0x84F000)",
+        inFrom: "Từ Bước 4 (Root Dir)",
+        inFields: [
+          { src: "Root Dir", name: "inode(DATA) = 12", note: "Áp dụng lại y nguyên Bước 3 + Bước 4 cho n = 12." },
+          { src: "Superblock + GDT", name: "inode_table(0) = 73, inode_size = 256, block_size = 4 096", note: "Tìm Inode 12 → đọc Extent ra Block 2 127." }
+        ],
+        formula: "Inode 12: 0x49000 + (12−1) × 0x100 = 0x49B00\nExtent Inode 12 → ee_start = 2 127 (0x84F) → 0x84F000",
+        example: "Tại 0x84F000: '.' (ino 12), '..' (ino 2), rồi 5 tập tin nối tiếp nhau (mỗi entry dài 16 B, cuối dài 4 008 B).",
+        desc: "Lặp lại đúng cơ chế Inode → Extent → Dir Block để liệt kê toàn bộ 5 tập tin mục tiêu và số Inode tương ứng của từng file.",
+        fields: [
+          { off: "+0x18", name: "F41.TXT", val: "inode = 13, type = 1", role: "Trỏ tới Inode 13 (TXT)", key: true, badIn: "case2" },
+          { off: "+0x28", name: "K03.PNG", val: "inode = 14, type = 1", role: "Trỏ tới Inode 14 (PNG)", key: true, badIn: "case2" },
+          { off: "+0x38", name: "W04.JPG", val: "inode = 15, type = 1", role: "Trỏ tới Inode 15 (JPG)", key: true, badIn: "case2" },
+          { off: "+0x48", name: "X24.PDF", val: "inode = 16, type = 1", role: "Trỏ tới Inode 16 (PDF)", key: true, badIn: "case2" },
+          { off: "+0x58", name: "D79.JPG", val: "inode = 17, type = 1", role: "Trỏ tới Inode 17 (JPG lớn)", key: true, badIn: "case2" }
+        ],
+        unlocks: [{ to: "Bước 6 (Dữ liệu 5 Tập tin)", fields: ["Cặp (Tên file, số Inode 13..17)"] }]
+      },
+      {
+        short: "6. Dữ liệu File", sub: "Ino 13..17 → Data", range: "Inode 13..17 → Data Blocks",
+        inFrom: "Từ Bước 5 (DATA Dir)",
+        inFields: [
+          { src: "DATA Dir", name: "Số Inode của từng file (13..17) & Tên file", note: "Mở từng Inode để lấy i_size và Extent dữ liệu." },
+          { src: "Superblock + GDT", name: "inode_table(g), inode_size = 256, block_size = 4 096", note: "Đổi số Inode và số Block sang byte offset." }
+        ],
+        formula: "start = ee_start × block_size\nend   = start + i_size − 1   (cắt đúng i_size byte, bỏ slack)",
+        example: "VD K03.PNG (ino 14 @ 0x49D00): i_size=247 612, ee_start=2 129, ee_len=61 → cắt 0x851000–0x88D73B.",
+        desc: "Chặng cuối: đọc i_size và danh sách Extent của từng file để trích xuất chính xác nội dung gốc (khớp SHA-256).",
+        fields: [
+          { off: "+0x04 / +0x6C", name: "i_size (lo|hi)", val: "185 B .. 376 558 B", role: "Kích thước thật — cắt bỏ slack space cuối block", key: true },
+          { off: "+0x34", name: "ee_block", val: "0", role: "Block logic đầu của đoạn dữ liệu", key: true },
+          { off: "+0x38", name: "ee_len", val: "1 .. 92 block", role: "Số block liên tiếp của đoạn dữ liệu", key: true, badIn: "case3" },
+          { off: "+0x3C / +0x3A", name: "ee_start (lo|hi)", val: "blk 2 128 .. 2 291", role: "Block vật lý chứa nội dung thật (JPG/PNG/PDF/TXT)", key: true }
+        ],
+        unlocks: [{ to: "Hoàn tất!", fields: ["Xuất --info (path, size) hoặc lưu file phục hồi khớp SHA-256"] }]
+      }
+    ];
+
+    let activeStep = 0;
+    let activeMode = "clean";
+
+    function render() {
+      const mode = MODES.find(m => m.id === activeMode);
+      const bar = document.getElementById("mode-bar");
+      bar.innerHTML = "";
+      MODES.forEach(m => {
+        const b = document.createElement("button");
+        b.textContent = m.label;
+        if (m.id === activeMode) b.className = m.id === "clean" ? "btn-primary" : "btn-error";
+        b.onclick = () => { activeMode = m.id; if (m.brokenStep >= 0) activeStep = m.brokenStep; render(); };
+        bar.appendChild(b);
+      });
+
+      const banner = document.getElementById("case-banner");
+      if (mode.id === "clean") {
+        banner.classList.remove("show");
+      } else {
+        banner.classList.add("show");
+        banner.innerHTML = `
+          <div style="font-weight:700;color:var(--error);margin-bottom:4px;">⚠ ${mode.title}</div>
+          <div>${mode.detail}</div>
+          <div style="margin-top:4px;color:var(--muted);"><strong style="color:var(--success);">Hướng cứu:</strong> ${mode.bypass}</div>
+        `;
+      }
+
+      const pipe = document.getElementById("pipeline");
+      pipe.innerHTML = "";
+      STEPS.forEach((s, idx) => {
+        const isCurrent = idx === activeStep;
+        const isBroken = idx === mode.brokenStep;
+        const isDone = idx < activeStep;
+        const btn = document.createElement("button");
+        btn.className = "step-card" + (isCurrent ? " active" : "") + (isBroken ? " broken" : "");
+        btn.onclick = () => { activeStep = idx; render(); };
+        const badge = isBroken
+          ? `<span class="badge badge-error">BỊ PHÁ</span>`
+          : isCurrent
+          ? `<span class="badge badge-primary">ĐANG XEM</span>`
+          : isDone
+          ? `<span class="badge badge-success mono">✓ Đã qua</span>`
+          : `<span class="badge badge-muted mono">Tiếp →</span>`;
+        btn.innerHTML = `${badge}<div style="font-weight:700;font-size:12.5px;">${s.short}</div><div class="mono" style="font-size:11.5px;color:var(--muted);">${s.sub}</div>`;
+        pipe.appendChild(btn);
+      });
+
+      document.getElementById("step-counter").textContent = `${activeStep + 1} / ${STEPS.length}`;
+      document.getElementById("btn-prev").disabled = activeStep === 0;
+      document.getElementById("btn-next").disabled = activeStep === STEPS.length - 1;
+
+      const s = STEPS[activeStep];
+      document.getElementById("in-badge").textContent = s.inFrom;
+      document.getElementById("in-fields").innerHTML = s.inFields.map(f => `
+        <div class="box">
+          <div style="font-size:11.5px;font-weight:700;color:var(--primary);">${f.src}</div>
+          <div class="mono" style="font-weight:600;margin:2px 0;">${f.name}</div>
+          <div style="color:var(--muted);">${f.note}</div>
+        </div>
+      `).join("");
+      document.getElementById("in-formula").textContent = s.formula;
+      document.getElementById("in-example").textContent = "Ví dụ clean.img: " + s.example;
+
+      document.getElementById("mid-title").textContent = `2. Bên trong ${s.short}`;
+      document.getElementById("mid-range").textContent = s.range;
+      document.getElementById("mid-desc").textContent = s.desc;
+      document.getElementById("mid-table").innerHTML = s.fields.map(f => {
+        const isBad = f.badIn && f.badIn === activeMode;
+        const cls = isBad ? "bad-field" : (f.key ? "key-field" : "");
+        const tag = isBad ? ` <span class="bad-field">[BỊ SỬA SAI]</span>` : "";
+        return `
+          <tr>
+            <td class="mono" style="color:var(--muted);white-space:nowrap;">${f.off}</td>
+            <td class="mono ${cls}">${f.name}${tag}</td>
+            <td class="mono" style="white-space:nowrap;">${f.val}</td>
+            <td style="color:var(--muted);">${f.role}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("out-unlock").innerHTML = s.unlocks.map(u => `
+        <div class="box">
+          <div style="font-weight:700;">→ ${u.to}</div>
+          <div class="chips">${u.fields.map(x => `<span class="chip mono">${x}</span>`).join("")}</div>
+        </div>
+      `).join("");
+
+      const rec = document.getElementById("out-recovery");
+      if (mode.brokenStep === activeStep) {
+        rec.classList.add("show");
+        rec.innerHTML = `<div style="font-weight:700;color:var(--warning);margin-bottom:4px;">Đường vòng phục hồi (${mode.label})</div><div>${mode.bypass}</div>`;
+      } else {
+        rec.classList.remove("show");
+      }
+
+      const jump = document.getElementById("btn-jump-next");
+      jump.textContent = activeStep < STEPS.length - 1
+        ? `Nhảy sang ${STEPS[activeStep + 1].short} →`
+        : "Quay lại 0. Boot Padding ↺";
+    }
+
+    document.getElementById("btn-prev").onclick = () => { if (activeStep > 0) { activeStep--; render(); } };
+    document.getElementById("btn-next").onclick = () => { if (activeStep < STEPS.length - 1) { activeStep++; render(); } };
+    document.getElementById("btn-jump-next").onclick = () => { activeStep = activeStep < STEPS.length - 1 ? activeStep + 1 : 0; render(); };
+    document.getElementById("btn-theme").onclick = () => document.body.classList.toggle("light");
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" && activeStep < STEPS.length - 1) { activeStep++; render(); }
+      if (e.key === "ArrowLeft" && activeStep > 0) { activeStep--; render(); }
+    });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{"t": 0.308, "loai": "buoc", "msg": "Phát hiện tập tin thiếu extent: DATA/A68.JPG", "offset": "0x4a100", "gia_tri": "inode=18, i_size=359923, can=88 block, ee_start=2306"}
+{"t": 0.31, "loai": "buoc", "msg": "Chặn trên mảnh 1 qua kiểm tra byte-stuffing JPEG", "offset": "0x93d000", "gia_tri": "len1_max=59 (block loi dau tien=2365)"}
+{"t": 0.31, "loai": "buoc", "msg": "Tìm thấy block kết thúc chứa FF D9 khớp phần dư kích thước", "offset": "0x983df1", "gia_tri": "gap=42, end_blk=2435, tail_off=3569"}
+{"t": 0.312, "loai": "quyet_dinh", "msg": "Ghép mảnh, giải mã JPEG & trích xuất DATA/A68.JPG", "fragments": [[2306, 59], [2407, 29]], "gap_blocks": 42, "kich_thuoc_anh": "739x739", "so_mcu": 2209, "size": 359923}
+{"t": 0.312, "loai": "quyet_dinh", "msg": "Hoàn tất phục hồi Tình huống 3", "path": "DATA/A68.JPG", "size": 359923}
