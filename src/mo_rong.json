@@ -1,0 +1,9 @@
+{
+ "tinh_huong": "ext-root",
+ "he_thong": "ext4",
+ "mo_ta": "Ghi 0 toàn bộ bản ghi Inode 2 (thư mục gốc '/') trong bảng inode Group 0; không chạm vùng dữ liệu tập tin.",
+ "doi_tuong": {
+  "inode": 2,
+  "thao_tac": "zero"
+ }
+}

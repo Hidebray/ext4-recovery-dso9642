@@ -1,0 +1,23 @@
+{
+  "ma_nhom": "DSO9642",
+  "he_thong": "ext4",
+  "thanh_vien": [
+    {
+      "mssv": "23120256",
+      "ho_ten": "Trần Đại Hiệp",
+      "phu_trach": "Lõi giải mã Ext4 (ext4_core.py, ext4_helpers.py), --info, Tình huống 1 (phuc_hoi/case1.py), Tình huống 2 (phuc_hoi/case2.py), Báo cáo"
+    },
+    {
+      "mssv": "23120253",
+      "ho_ten": "Nguyễn Mạnh Hiền",
+      "phu_trach": "Tình huống 3 & giải mã JPEG (phuc_hoi/case3.py, jpeg_decoder.py), Phần cộng điểm (--repair, ext-root: phuc_hoi/case_ext.py, mo_rong.json), Báo cáo"
+    }
+  ],
+  "cong_diem": {
+    "repair": [1, 2, 3],
+    "mo_rong": {
+      "tinh_huong": "ext-root",
+      "dac_ta": "mo_rong.json"
+    }
+  }
+}

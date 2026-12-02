@@ -1,0 +1,27 @@
+# Disk images & large binary test data
+*.img
+*.raw
+*.dd
+*.rar
+*.zip
+*.7z
+/workdir/
+/data/
+/submission/
+
+# Instructor reference materials (keep local only)
+/slide/
+/requirement/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
